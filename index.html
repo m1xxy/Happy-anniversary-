@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سالگرہ مبارک امی تے ابو ❤️</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Three.js for 3D Background Effects (Snow) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Premium Font for Shahmukhi Punjabi (Urdu/Arabic Script) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Modern iOS Typography and Basics */
+        :root {
+            --apple-glass-bg: rgba(255, 255, 255, 0.45);
+            --apple-glass-border: rgba(255, 255, 255, 0.5);
+            --apple-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        body {
+            font-family: 'Noto Nastaliq Urdu', serif; 
+            overflow: hidden; 
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Background States */
+        .bg-light-gradient {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ffeaf1 40%, #fffcf5 80%, #f4e3c5 100%);
+        }
+        
+        .bg-dark-mode {
+            background: #000000;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: var(--apple-glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--apple-glass-border);
+            box-shadow: var(--apple-shadow);
+        }
+        
+        .dark-mode-glass {
+            background: rgba(30, 30, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* ThreeJS Canvas */
+        #three-canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* iOS Emoji Classes */
+        .ios-emoji {
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: -0.2em;
+        }
+        .big-emoji {
+            width: 8rem;
+            height: 8rem;
+            filter: drop-shadow(0 15px 15px rgba(0,0,0,0.3));
+        }
+
+        /* Fancy Glowing Button Animations */
+        @keyframes glowing {
+            0% { box-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 30px currentColor; }
+            100% { box-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+        }
+
+        .ios-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: glowing 3s infinite;
+        }
+        
+        .ios-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Floating Animation for Cards */
+        @keyframes floatCard {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating-card {
+            animation: floatCard 6s ease-in-out infinite;
+        }
+
+        /* Balloon Styles */
+        .balloon {
+            position: absolute;
+            width: 50px;
+            height: 65px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            box-shadow: inset -10px -10px 15px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        .balloon::before {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 10px solid inherit;
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            width: 1px;
+            height: 45px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .nastaliq-text {
+            line-height: 2.3 !important;
+            padding-bottom: 5px;
+        }
+
+        /* Fix for scrollbar on final card */
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-light-gradient text-gray-800 w-full h-screen relative flex flex-col">
+
+    <!-- ThreeJS Background Effect (Falling Snowflakes) -->
+    <div id="three-canvas-container"></div>
+
+    <!-- UI Overlay Area -->
+    <main class="relative z-20 flex-1 flex flex-col items-center justify-center p-4 sm:p-6 w-full max-w-lg mx-auto h-full">
+        
+        <!-- ================= PHASE 1: INTRO DIALOG ================= -->
+        <div id="phase1-container" class="glass-panel w-full p-6 sm:p-8 rounded-3xl text-center cursor-pointer transition-all duration-500 floating-card relative">
+            
+            <div id="dialog-content" class="min-h-[140px] flex items-center justify-center flex-col">
+                <p id="dialog-text" class="text-2xl sm:text-3xl font-bold nastaliq-text text-gray-800">
+                    <!-- Text inserted via JS -->
+                </p>
+                <p id="tap-indicator" class="text-sm sm:text-lg text-gray-400 mt-6 animate-pulse hidden" style="font-family: sans-serif;">
+                    Tap to continue...
+                </p>
+            </div>
+
+            <!-- Yes / No Buttons -->
+            <div id="dialog-buttons" class="hidden mt-6 flex flex-row justify-center gap-4 sm:gap-6 relative">
+                <button id="yes-btn" class="ios-btn bg-[#FF2D55] text-white px-8 sm:px-10 py-3 rounded-full text-xl sm:text-2xl w-36 sm:w-40" style="color: #FF2D55;">
+                    <span class="text-white flex items-center justify-center gap-2">ہاں <img src='https://em-content.zobj.net/source/apple/354/red-heart_2764-fe0f.png' class='ios-emoji'></span>
+                </button>
+                <button id="no-btn" class="ios-btn bg-white/60 text-gray-700 px-8 sm:px-10 py-3 rounded-full text-xl sm:text-2xl w-36 sm:w-40 border border-gray-300" style="color: rgba(255,255,255,0.2);">
+                    <span class="text-gray-700 flex items-center justify-center gap-2">نہیں <img src='https://em-content.zobj.net/source/apple/354/grinning-face-with-sweat_1f605.png' class='ios-emoji'></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= PHASE 2: INTERACTIVE CELEBRATION ================= -->
+        <div id="phase2-container" class="hidden flex-col items-center justify-center w-full h-full relative">
+            
+            <!-- Banner Drop -->
+            <div id="banner" class="hidden absolute top-10 sm:top-12 glass-panel px-6 sm:px-8 py-3 sm:py-5 rounded-2xl border-t-4 border-t-pink-400 z-30 transform -translate-y-[200px] w-11/12 max-w-sm">
+                <h1 class="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-amber-500 text-center nastaliq-text flex flex-col items-center justify-center">
+                    سالگرہ مبارک امی تے ابو 
+                    <img src='https://em-content.zobj.net/source/apple/354/red-heart_2764-fe0f.png' class='ios-emoji mt-2'>
+                </h1>
+            </div>
+
+            <!-- Cake Emoji (Apple iOS Style) -->
+            <div id="cake-container" class="hidden absolute bottom-36 sm:bottom-40 z-20 transform scale-50 opacity-0 flex flex-col items-center">
+                <img src="https://em-content.zobj.net/source/apple/354/birthday-cake_1f382.png" class="big-emoji">
+                <div class="w-24 sm:w-32 h-4 sm:h-6 bg-black/30 rounded-[100%] blur-md mt-4"></div>
+            </div>
+
+            <!-- Main Interactive Button -->
+            <button id="main-btn" class="ios-btn absolute bottom-12 bg-[#007AFF] text-white px-8 sm:px-12 py-3 sm:py-4 rounded-full text-2xl sm:text-3xl z-40 border border-white/20" style="color: #007AFF;">
+                <span class="text-white nastaliq-text flex items-center justify-center gap-2">بتیاں جلاؤ <img src='https://em-content.zobj.net/source/apple/354/sparkles_2728.png' class='ios-emoji'></span>
+            </button>
+        </div>
+
+        <!-- ================= FINAL PHASE: MESSAGE REVEAL ================= -->
+        <div id="final-card" class="hidden glass-panel w-full p-4 sm:p-6 rounded-3xl text-center relative z-50 transform scale-95 opacity-0 flex flex-col items-center floating-card hide-scroll overflow-y-auto" style="max-height: 95vh;">
+            
+            <!-- Fully Responsive Uncropped Image Setup -->
+            <div class="w-full flex justify-center mb-3">
+                <img id="anniversary-photo" src="https://i.ibb.co/wF9jpFFC/Picsart-26-03-29-19-07-19-532.jpg" alt="Mom and Dad" class="rounded-xl shadow-2xl border-4 border-white/60 object-contain" style="max-height: 42vh; width: auto; max-width: 100%;">
+            </div>
+
+            <!-- Message Text -->
+            <div class="text-center w-full px-2 pb-2">
+                <p class="text-2xl sm:text-3xl font-bold text-pink-400 mb-2 nastaliq-text">پیارے امی تے ابو،</p>
+                <p class="text-white text-lg sm:text-xl nastaliq-text mb-1">
+                    تہاڈا پیار ساڈے ٹبر دی بنیاد اے۔
+                </p>
+                <p class="text-white text-lg sm:text-xl nastaliq-text mb-1">
+                    جس طرحاں تسی اک دوجے دا ساتھ دیندے او تے خیال رکھدے او، اوہ سچ مچ متاثر کن اے۔
+                </p>
+                <p class="text-white text-lg sm:text-xl nastaliq-text mb-3">
+                    خدا کرے ہر لنگھدے سال دے نال تہاڈا رشتہ ہور مضبوط ہووے۔
+                </p>
+                <p class="text-3xl sm:text-4xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-amber-400 nastaliq-text drop-shadow-lg flex items-center justify-center gap-2">
+                    سالگرہ مبارک <img src='https://em-content.zobj.net/source/apple/354/red-heart_2764-fe0f.png' class='ios-emoji'>
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // ==========================================
+        // 1. THREE.JS BACKGROUND SETUP (FALLING SNOW)
+        // ==========================================
+        let particlesGeometry, positions, elapsedTime;
+        
+        const initThreeJS = () => {
+            const container = document.getElementById('three-canvas-container');
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Snow Particles
+            particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = window.innerWidth < 768 ? 150 : 400; // Optimized for mobile
+            positions = new Float32Array(particlesCount * 3);
+            const velocities = new Float32Array(particlesCount); 
+
+            for(let i = 0; i < particlesCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 20;     
+                positions[i+1] = (Math.random() - 0.5) * 20;   
+                positions[i+2] = (Math.random() - 0.5) * 10;   
+                velocities[i/3] = 0.015 + Math.random() * 0.025; 
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            particlesGeometry.setAttribute('velocity', new THREE.BufferAttribute(velocities, 1));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 32;
+            canvas.height = 32;
+            const context = canvas.getContext('2d');
+            const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+            gradient.addColorStop(0, 'rgba(255, 255, 255, 1)'); 
+            gradient.addColorStop(0.4, 'rgba(255, 255, 255, 0.6)');
+            gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            context.fillStyle = gradient;
+            context.fillRect(0, 0, 32, 32);
+            const texture = new THREE.CanvasTexture(canvas);
+
+            const material = new THREE.PointsMaterial({
+                size: 0.3,
+                map: texture,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, material);
+            scene.add(particlesMesh);
+
+            let clock = new THREE.Clock();
+            const animate = () => {
+                requestAnimationFrame(animate);
+                elapsedTime = clock.getElapsedTime();
+                
+                const posAttr = particlesGeometry.attributes.position;
+                const velAttr = particlesGeometry.attributes.velocity;
+
+                for(let i = 0; i < particlesCount; i++) {
+                    posAttr.array[i * 3 + 1] -= velAttr.array[i]; 
+                    posAttr.array[i * 3] += Math.sin(elapsedTime * 0.5 + i) * 0.01;
+
+                    if(posAttr.array[i * 3 + 1] < -10) {
+                        posAttr.array[i * 3 + 1] = 10;
+                        posAttr.array[i * 3] = (Math.random() - 0.5) * 20; 
+                    }
+                }
+                posAttr.needsUpdate = true;
+
+                renderer.render(scene, camera);
+            };
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        initThreeJS();
+
+        // ==========================================
+        // 2. STATE & VARIABLES
+        // ==========================================
+        const dialogTexts =[
+            "اج دا دن بہت خاص اے <img src='https://em-content.zobj.net/source/apple/354/sparkling-heart_1f496.png' class='ios-emoji'>",
+            "کیونجے اج دنیا دے سب توں پیارے جوڑے دی سالگرہ اے... میرے امی تے ابو <img src='https://em-content.zobj.net/source/apple/354/red-heart_2764-fe0f.png' class='ios-emoji'>",
+            "تسی دوویں میری زندگی وچ پیار تے خوشیاں دی وجہ او۔",
+            "میں تہاڈے لئی کجھ خاص بنایا اے... کی تسی ویکھنا چاہو گے؟"
+        ];
+        
+        let dialogIndex = 0;
+        let phase2State = 1; 
+        
+        // DIRECT AUDIO LINK PRELOADED
+        const music = new Audio('https://sndup.net/c947n/d');
+        music.preload = 'auto';
+        music.volume = 0;
+
+        // DOM Elements
+        const body = document.body;
+        const phase1Container = document.getElementById('phase1-container');
+        const dialogTextEl = document.getElementById('dialog-text');
+        const tapIndicator = document.getElementById('tap-indicator');
+        const dialogButtons = document.getElementById('dialog-buttons');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+
+        const phase2Container = document.getElementById('phase2-container');
+        const mainBtn = document.getElementById('main-btn');
+        const banner = document.getElementById('banner');
+        const cakeContainer = document.getElementById('cake-container');
+        const finalCard = document.getElementById('final-card');
+        const anniversaryPhoto = document.getElementById('anniversary-photo');
+
+        // ==========================================
+        // 3. PHASE 1: DIALOG LOGIC
+        // ==========================================
+        
+        dialogTextEl.innerHTML = dialogTexts[0];
+        setTimeout(() => tapIndicator.classList.remove('hidden'), 1500);
+
+        const progressDialog = () => {
+            if (dialogIndex >= dialogTexts.length - 1) return; 
+
+            dialogIndex++;
+            
+            gsap.to(dialogTextEl, {
+                opacity: 0, y: -10, duration: 0.3, onComplete: () => {
+                    dialogTextEl.innerHTML = dialogTexts[dialogIndex];
+                    
+                    gsap.to(dialogTextEl, {opacity: 1, y: 0, duration: 0.4});
+                    
+                    if (dialogIndex === dialogTexts.length - 1) {
+                        tapIndicator.classList.add('hidden');
+                        phase1Container.removeEventListener('click', progressDialog);
+                        phase1Container.classList.remove('cursor-pointer');
+                        dialogButtons.classList.remove('hidden');
+                        
+                        gsap.from(dialogButtons, {
+                            opacity: 0, y: 20, duration: 0.6, ease: "back.out(1.5)"
+                        });
+                    }
+                }
+            });
+        };
+
+        phase1Container.addEventListener('click', progressDialog);
+
+        // "No" Button playful evasion
+        const evadeNoBtn = () => {
+            const maxX = window.innerWidth < 600 ? 100 : 200;
+            const maxY = window.innerWidth < 600 ? 80 : 150;
+            const x = (Math.random() - 0.5) * maxX;
+            const y = (Math.random() - 0.5) * maxY;
+            gsap.to(noBtn, {
+                x: x, y: y, rotation: (Math.random() - 0.5) * 30, 
+                duration: 0.4, ease: "power2.out"
+            });
+        };
+        noBtn.addEventListener('mouseenter', evadeNoBtn);
+        noBtn.addEventListener('touchstart', evadeNoBtn);
+
+        // "Yes" Button logic - TRIGGER MUSIC HERE
+        yesBtn.addEventListener('click', () => {
+            
+            // PLAY MUSIC
+            music.play().then(() => {
+                let vol = 0;
+                const fade = setInterval(() => {
+                    if (vol < 0.8) {
+                        vol += 0.05;
+                        music.volume = vol;
+                    } else {
+                        clearInterval(fade);
+                    }
+                }, 200);
+            }).catch(e => console.warn("Audio autoplay blocked.", e));
+
+            gsap.to(dialogButtons, {opacity: 0, scale: 0.8, duration: 0.3, onComplete: () => {
+                dialogButtons.classList.add('hidden');
+                
+                gsap.to(dialogTextEl, {opacity: 0, duration: 0.3, onComplete: () => {
+                    dialogTextEl.innerHTML = "ایہہ ویکھو، امی تے ابو <img src='https://em-content.zobj.net/source/apple/354/two-hearts_1f495.png' class='ios-emoji'>"; 
+                    gsap.to(dialogTextEl, {opacity: 1, duration: 0.5});
+                }});
+            }});
+
+            setTimeout(() => {
+                startPhase2();
+            }, 2500);
+        });
+
+        // ==========================================
+        // 4. PHASE 2: INTERACTIVE CELEBRATION
+        // ==========================================
+        
+        const startPhase2 = () => {
+            gsap.to(phase1Container, {
+                opacity: 0, scale: 0.8, y: 30, duration: 0.6, onComplete: () => {
+                    phase1Container.classList.add('hidden');
+                    
+                    phase2Container.classList.remove('hidden');
+                    phase2Container.classList.add('flex');
+                    
+                    setDarkMode(true);
+                    
+                    gsap.from(mainBtn, {
+                        y: 80, opacity: 0, duration: 1, ease: "elastic.out(1, 0.5)"
+                    });
+                }
+            });
+        };
+
+        const setDarkMode = (isDark) => {
+            if(isDark) {
+                body.classList.remove('bg-light-gradient');
+                body.classList.add('bg-dark-mode');
+            } else {
+                body.classList.remove('bg-dark-mode');
+                body.classList.add('bg-light-gradient');
+            }
+        };
+
+        const updateMainBtn = (textHtml, bgColor, glowColor) => {
+            mainBtn.innerHTML = `<span class="text-white nastaliq-text flex items-center justify-center gap-2">${textHtml}</span>`;
+            mainBtn.className = `ios-btn absolute bottom-12 text-white px-8 sm:px-12 py-3 sm:py-4 rounded-full text-2xl sm:text-3xl z-40 border border-white/20`;
+            mainBtn.style.backgroundColor = bgColor;
+            mainBtn.style.color = glowColor; 
+        };
+
+        mainBtn.addEventListener('click', () => {
+            gsap.fromTo(mainBtn, {scale: 0.9}, {scale: 1, duration: 0.3, ease: "back.out(2)"});
+
+            switch(phase2State) {
+                case 1:
+                    setDarkMode(false);
+                    // Skip Play Music, go straight to Decorate
+                    updateMainBtn("سجاوٹ کرو <img src='https://em-content.zobj.net/source/apple/354/ribbon_1f380.png' class='ios-emoji'>", "#8A2BE2", "#8A2BE2");
+                    phase2State++;
+                    break;
+                
+                case 2:
+                    banner.classList.remove('hidden');
+                    gsap.to(banner, {
+                        y: 0, opacity: 1, duration: 1.5, ease: "elastic.out(1, 0.4)"
+                    });
+                    updateMainBtn("غبارے چھڈو <img src='https://em-content.zobj.net/source/apple/354/balloon_1f388.png' class='ios-emoji'>", "#FF9500", "#FF9500");
+                    phase2State++;
+                    break;
+                
+                case 3:
+                    releaseBalloons();
+                    updateMainBtn("کیک کٹو <img src='https://em-content.zobj.net/source/apple/354/shortcake_1f370.png' class='ios-emoji'>", "#34C759", "#34C759");
+                    phase2State++;
+                    break;
+
+                case 4:
+                    cakeContainer.classList.remove('hidden');
+                    gsap.to(cakeContainer, {
+                        opacity: 1, scale: 1, y: -20, rotation: 360, duration: 1.2, ease: "back.out(1.2)"
+                    });
+                    updateMainBtn("تہاڈے لئی اک پیغام <img src='https://em-content.zobj.net/source/apple/354/love-letter_1f48c.png' class='ios-emoji'>", "#FF2D55", "#FF2D55");
+                    phase2State++;
+                    break;
+
+                case 5:
+                    showFinalMessage();
+                    break;
+            }
+        });
+
+        // Fancy Balloon Generator
+        const releaseBalloons = () => {
+            const colors =['#FFB3BA', '#FFDFBA', '#FFFFBA', '#BAFFC9', '#BAE1FF', '#E0BBE4'];
+            const balloonCount = window.innerWidth < 600 ? 20 : 35; 
+            for(let i = 0; i < balloonCount; i++) {
+                let balloon = document.createElement('div');
+                balloon.classList.add('balloon');
+                
+                let color = colors[Math.floor(Math.random() * colors.length)];
+                balloon.style.backgroundColor = color;
+                balloon.style.borderColor = color; 
+                
+                let startX = Math.random() * window.innerWidth;
+                let startY = window.innerHeight + 100;
+                
+                balloon.style.left = `${startX}px`;
+                balloon.style.top = `${startY}px`;
+                
+                body.appendChild(balloon);
+
+                gsap.to(balloon, {
+                    y: -window.innerHeight - 300,
+                    x: `+=${(Math.random() - 0.5) * 250}`,
+                    rotation: (Math.random() - 0.5) * 40,
+                    duration: 5 + Math.random() * 5,
+                    ease: "power1.inOut",
+                    onComplete: () => balloon.remove()
+                });
+            }
+        };
+
+        // Final Message Logic
+        const showFinalMessage = () => {
+            gsap.to([mainBtn, banner, cakeContainer], {
+                opacity: 0, scale: 0.5, y: 100, duration: 0.6, stagger: 0.1, onComplete: () => {
+                    mainBtn.classList.add('hidden');
+                    banner.classList.add('hidden');
+                    cakeContainer.classList.add('hidden');
+
+                    finalCard.classList.remove('hidden');
+                    finalCard.classList.add('dark-mode-glass'); 
+                    
+                    gsap.fromTo(finalCard, 
+                        { opacity: 0, scale: 0.8, y: 50 },
+                        { opacity: 1, scale: 1, y: 0, duration: 1.5, ease: "elastic.out(1, 0.6)" }
+                    );
+
+                    triggerConfetti();
+                }
+            });
+        };
+
+        const triggerConfetti = () => {
+            let duration = 4000;
+            let end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 4, angle: 60, spread: 60, origin: { x: 0 }, colors:['#ffc0cb', '#ffd700', '#ffffff', '#ff69b4'] });
+                confetti({ particleCount: 4, angle: 120, spread: 60, origin: { x: 1 }, colors:['#ffc0cb', '#ffd700', '#ffffff', '#ff69b4'] });
+
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        };
+
+    </script>
+</body>
+</html>
